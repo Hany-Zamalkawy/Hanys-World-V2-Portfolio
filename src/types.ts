@@ -8,7 +8,9 @@ export type SkillCategory =
 
 export interface Skill {
   name: string;
+  canonicalKey: string;
   category: SkillCategory;
+  matchTokens?: string[];
 }
 
 export interface Experience {
@@ -18,6 +20,7 @@ export interface Experience {
   company: string;
   bullets: string[];
   skillsUsed?: string[];
+  isActive?: boolean;
 }
 
 export interface Education {
@@ -25,15 +28,23 @@ export interface Education {
   degree: string;
   school: string;
   period: string;
+  highlights?: string[];
 }
+
+export type CertificationCategory =
+  | "AI & Anthropic"
+  | "Data & ML"
+  | "Full-Stack & Cloud"
+  | "Business & Programs";
 
 export interface Certification {
   id: string;
   name: string;
   issuer: string;
   date: string;
+  credentialId?: string;
   code?: string;
-  category?: "Software & Cloud" | "AI & Claude" | "Professional";
+  category: CertificationCategory;
 }
 
 export interface TelemetryMetric {
@@ -82,21 +93,34 @@ export interface SpecializationPillar {
   subtitleAr?: string;
   descriptionEn?: string;
   descriptionAr?: string;
-  tags?: string[];
+  tags: string[];
   accentColor?: string;
   icon?: string;
 }
+
+export type ProjectTier = "featured" | "archive";
+export type ProjectShowcaseCategory = "flagship" | "data-ml" | "fullstack-api";
+export type ArchiveGroup = "core" | "depi" | "fullstack-ibm";
 
 export interface Project {
   id: string;
   title: string;
   description: string;
-  category: "Frontend" | "Full-Stack" | "Data & AI" | "Web Design" | "Distributed Backend" | "High Performance Web" | "Sports Telemetry" | string;
+  category: string;
+  showcaseCategory: ProjectShowcaseCategory;
+  tier: ProjectTier;
+  date?: string;
   skills: string[];
   link?: string;
   github?: string;
+  secondaryGithub?: string;
+  secondaryGithubLabel?: string;
   badge?: string;
   role?: string;
+  archiveGroup?: ArchiveGroup;
+  relatedProjectId?: string;
+  relatedNote?: string;
+  icon?: string;
 }
 
 export interface Service {
@@ -116,6 +140,7 @@ export interface Profile {
   role: string;
   mission: string;
   focus: string[];
+  affiliations: string[];
   bio: string;
   heroBio?: string;
   phone?: string;

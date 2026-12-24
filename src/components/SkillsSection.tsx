@@ -1,214 +1,267 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Cpu, Code2, Cloud, Database, X, Sparkles, Code } from "lucide-react";
-import { Skill } from "../types";
+import { Cpu, Code2, Cloud, Database, X, Sparkles, Code, Wrench } from "lucide-react";
+import { Skill, SkillCategory } from "../types";
 import { uiTranslations } from "../translations";
 
 interface SkillsSectionProps {
   skills: Skill[];
-  selectedSkill: string | null;
-  onSelectSkill: (skill: string | null) => void;
+  selectedSkill: Skill | null;
+  onSelectSkill: (skill: Skill | null) => void;
+  matchedRolesCount?: number;
+  matchedProjectsCount?: number;
   lang: "en" | "ar";
+  embedded?: boolean;
 }
+
+type CategoryFilter = "All" | SkillCategory;
 
 export default function SkillsSection({
   skills,
   selectedSkill,
   onSelectSkill,
+  matchedRolesCount = 0,
+  matchedProjectsCount = 0,
   lang,
+  embedded = false,
 }: SkillsSectionProps) {
-  const [activeCategory, setActiveCategory] = useState<string | "All">("All");
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
   const t = uiTranslations[lang];
 
-  const categories = [
-    { name: "All", label: lang === "en" ? "All" : "الكل", icon: <Cpu className="w-4 h-4" /> },
-    { name: "Languages", label: lang === "en" ? "Languages" : "اللغات", icon: <Code className="w-4 h-4" /> },
-    { name: "Front-End", label: lang === "en" ? "Front-End" : "الواجهات الأمامية", icon: <Code2 className="w-4 h-4" /> },
-    { name: "Back-End", label: lang === "en" ? "Back-End" : "الأنظمة الخلفية", icon: <Database className="w-4 h-4" /> },
-    { name: "Data Engineering", label: lang === "en" ? "Data Engineering" : "هندسة البيانات", icon: <Cpu className="w-4 h-4" /> },
-    { name: "Cloud & AI", label: lang === "en" ? "Cloud & AI" : "السحابة والذكاء الاصطناعي", icon: <Cloud className="w-4 h-4" /> },
-    { name: "Tools", label: lang === "en" ? "Tools" : "أدوات التطوير", icon: <Sparkles className="w-4 h-4" /> },
+  const categories: { key: CategoryFilter; label: string; icon: ReactNode }[] = [
+    { key: "All", label: t.all, icon: <Sparkles className="w-3.5 h-3.5" /> },
+    { key: "Languages", label: t.languages, icon: <Code className="w-3.5 h-3.5" /> },
+    { key: "Front-End", label: t.frontEnd, icon: <Code2 className="w-3.5 h-3.5" /> },
+    { key: "Back-End", label: t.backEnd, icon: <Database className="w-3.5 h-3.5" /> },
+    { key: "Data Engineering", label: t.dataEngineering, icon: <Cpu className="w-3.5 h-3.5" /> },
+    { key: "Cloud & AI", label: t.cloudAI, icon: <Cloud className="w-3.5 h-3.5" /> },
+    { key: "Tools", label: t.tools, icon: <Wrench className="w-3.5 h-3.5" /> },
   ];
 
-  // Group skills by category
-  const groupedSkills = {
-    Languages: skills.filter((s) => s.category === "Languages"),
-    "Front-End": skills.filter((s) => s.category === "Front-End"),
-    "Back-End": skills.filter((s) => s.category === "Back-End"),
-    "Data Engineering": skills.filter((s) => s.category === "Data Engineering"),
-    "Cloud & AI": skills.filter((s) => s.category === "Cloud & AI"),
-    Tools: skills.filter((s) => s.category === "Tools"),
-  };
-
-  const categoryDetails = [
+  const categoryDetails: {
+    key: SkillCategory;
+    title: string;
+    desc: string;
+    icon: ReactNode;
+  }[] = [
     {
       key: "Languages",
-      title: lang === "en" ? "Languages" : "اللغات المعتمدة",
-      desc: lang === "en" ? "Syntax and foundations for robust, high-performance scripts and applications." : "القواعد والأساسيات لبناء نصوص برمجية وتطبيقات قوية وفعالة.",
-      icon: <Code className="w-5 h-5 text-[#4be277]" />,
+      title: t.languages,
+      desc:
+        lang === "en"
+          ? "Core programming and query languages powering backend services, ETL scripts, and typed UIs."
+          : "لغات البرمجة والاستعلام الأساسية لبناء الخوادم وسكربتات البيانات والواجهات المنمّطة.",
+      icon: <Code className="w-4 h-4 text-[#4be277]" />,
     },
     {
       key: "Front-End",
-      title: lang === "en" ? "Front-End" : "الواجهات الأمامية",
-      desc: lang === "en" ? "Modern component architecture, responsive UIs, and real-time streaming displays." : "هندسة المكونات الحديثة، واجهات متجاوبة، وعرض تدفق البيانات المباشر.",
-      icon: <Code2 className="w-5 h-5 text-[#4be277]" />,
+      title: t.frontEnd,
+      desc:
+        lang === "en"
+          ? "Component architectures, visual workflow canvases, Redux state slices, and RTL/LTR interfaces."
+          : "معماريات المكونات الحديثة، لوحات تدفق العمل التفاعلية، إدارة الحالة بـ Redux، والواجهات ثنائية اللغة.",
+      icon: <Code2 className="w-4 h-4 text-[#4be277]" />,
     },
     {
       key: "Back-End",
-      title: lang === "en" ? "Back-End" : "الأنظمة الخلفية",
-      desc: lang === "en" ? "High-concurrency servers, resilient REST APIs, and business domain logic." : "خوادم فائقة التزامن، واجهات برمجة REST، ومنطق الأعمال المؤسسي.",
-      icon: <Database className="w-5 h-5 text-[#4be277]" />,
+      title: t.backEnd,
+      desc:
+        lang === "en"
+          ? "High-throughput REST APIs, durable async workflows, Supabase Auth guards, and OpenAPI specs."
+          : "واجهات REST APIs عالية الكفاءة، وتدفقات خلفية موثوقة، وحماية المسارات عبر Supabase Auth و OpenAPI.",
+      icon: <Database className="w-4 h-4 text-teal-400" />,
     },
     {
       key: "Data Engineering",
-      title: lang === "en" ? "Data Engineering" : "هندسة البيانات",
-      desc: lang === "en" ? "Robust ETL/ELT pipelines, analytical warehousing, and relational data modeling." : "خطوط أنابيب بيانات قوية (ETL/ELT)، مستودعات تحليلية، ونمذجة البيانات.",
-      icon: <Cpu className="w-5 h-5 text-[#4be277]" />,
+      title: t.dataEngineering,
+      desc:
+        lang === "en"
+          ? "Medallion ETL/ELT, dbt & Airflow orchestration, Big Data (Spark/Hadoop), Star/SCD2 schemas, and Power BI."
+          : "خطوط Medallion ETL/ELT، وتنسيق dbt وAirflow، والبيانات الضخمة (Spark/Hadoop)، ونماذج Star/SCD2 وPower BI.",
+      icon: <Cpu className="w-4 h-4 text-teal-400" />,
     },
     {
       key: "Cloud & AI",
-      title: lang === "en" ? "Cloud & AI" : "السحابة والذكاء الاصطناعي",
-      desc: lang === "en" ? "LLM integrations, prompt engineering, serverless container hosting, and MCP." : "تكاملات النماذج اللغوية، هندسة الأوامر، استضافة الحاويات، وبروتوكول MCP.",
-      icon: <Cloud className="w-5 h-5 text-[#4be277]" />,
+      title: t.cloudAI,
+      desc:
+        lang === "en"
+          ? "Anthropic Claude API, MCP servers, pgvector RAG, gradient-boosted ML (CatBoost/XGBoost), OCR & Cloud Run."
+          : "واجهات Claude وMCP، والبحث الدلالي pgvector RAG، ونماذج CatBoost/XGBoost، وOCR والنشر على Cloud Run.",
+      icon: <Cloud className="w-4 h-4 text-[#4be277]" />,
     },
     {
       key: "Tools",
-      title: lang === "en" ? "Developer Tools" : "أدوات التطوير",
-      desc: lang === "en" ? "Version control, containerization, AI-assisted coding, and IDE environments." : "إدارة الإصدارات، الحاويات، البرمجة المدعومة بالذكاء الاصطناعي، وبيئات العمل.",
-      icon: <Sparkles className="w-5 h-5 text-[#4be277]" />,
+      title: t.tools,
+      desc:
+        lang === "en"
+          ? "Containerized Docker workflows, Git/GitHub collaboration, Jupyter diagnostics, and n8n automation."
+          : "حاويات Docker، وإدارة الإصدارات بـ Git/GitHub، ودفاتر Jupyter، وأتمتة سير العمل بـ n8n.",
+      icon: <Wrench className="w-4 h-4 text-teal-400" />,
     },
   ];
 
-  const handleChipClick = (skillName: string) => {
-    if (selectedSkill === skillName) {
-      onSelectSkill(null); // toggle off
+  const handleChipClick = (skill: Skill) => {
+    if (selectedSkill?.canonicalKey === skill.canonicalKey) {
+      onSelectSkill(null);
     } else {
-      onSelectSkill(skillName);
+      onSelectSkill(skill);
     }
   };
 
-  return (
-    <motion.section
-      id="skills"
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="space-y-8"
-    >
-      {/* Header */}
-      <div className="space-y-3">
-        <h2 className="font-sans text-3xl font-black flex items-center gap-4 text-[#dce5d9]">
-          <span className="text-[#4be277] font-mono text-lg font-medium">01.</span> {t.techStackTitle}
-        </h2>
-        <div className="h-[2px] w-16 bg-[#4be277]" />
-        <p className="text-[#bccbb9] text-sm max-w-xl">
-          {lang === "en" 
-            ? "A collection of technologies I have integrated across projects, enterprise solutions, and sandbox environments."
-            : "مجموعة من التقنيات والأدوات التي قمت بدمجها وتوظيفها عبر المشاريع المختلفة وحلول الشركات."}
-        </p>
-      </div>
+  const visibleGroups = categoryDetails.filter(
+    (cat) => activeCategory === "All" || activeCategory === cat.key
+  );
 
-      {/* Filter Toolbar & Helper Alerts */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#3d4a3d]/30 pb-4">
-        {/* Category filters */}
-        <div className="flex flex-wrap gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat.name}
-              onClick={() => setActiveCategory(cat.name)}
-              className={`flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-wider border rounded-sm transition-all active:scale-95 ${
-                activeCategory === cat.name
-                  ? "bg-[#4be277]/10 border-[#4be277] text-[#4be277]"
-                  : "border-[#3d4a3d] hover:border-[#bccbb9]/40 text-[#bccbb9]"
-              }`}
-              id={`skills-filter-btn-${cat.name.replace("/", "-")}`}
-            >
-              {cat.icon}
-              {cat.label}
-            </button>
-          ))}
+  return (
+    <div className="space-y-6" id={embedded ? "skills-matrix-panel" : "skills"}>
+      {/* Category Filter Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+        <div
+          role="tablist"
+          aria-label={lang === "en" ? "Filter skills by category" : "تصفية المهارات حسب الفئة"}
+          className="flex flex-wrap gap-2"
+        >
+          {categories.map((cat) => {
+            const isSelected = activeCategory === cat.key;
+            const count =
+              cat.key === "All"
+                ? skills.length
+                : skills.filter((s) => s.category === cat.key).length;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveCategory(cat.key)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs rounded-lg border transition-all cursor-pointer ${
+                  isSelected
+                    ? "bg-[#4be277]/15 border-[#4be277]/60 text-[#4be277] font-semibold"
+                    : "bg-white/[0.02] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-white"
+                }`}
+                id={`skills-filter-btn-${cat.key.replace(/\s+/g, "-")}`}
+              >
+                {cat.icon}
+                <span>{cat.label}</span>
+                <span className="text-[10px] opacity-70">({count})</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Global Selected Skill State Indicator */}
+        {/* Active Cross-Filter Banner */}
         {selectedSkill && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className="flex items-center gap-2 bg-[#4be277]/10 border border-[#4be277]/30 px-3 py-1.5 rounded-sm animate-pulse"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#4be277]" />
-            <span className="font-mono text-[11px] text-[#4be277] font-semibold">
-              {lang === "en" ? `Filtering by: ${selectedSkill}` : `البحث مصفى بـ: ${selectedSkill}`}
+          <div className="flex flex-wrap items-center gap-2.5 bg-emerald-950/60 border border-[#4be277]/40 px-3.5 py-2 rounded-xl">
+            <span className="font-mono text-xs text-[#4be277] font-semibold">
+              {t.filteringBy}: {selectedSkill.name}
             </span>
+            <span className="text-zinc-500 font-mono text-[11px]">|</span>
+            <a
+              href="#experience"
+              className="font-mono text-[11px] text-zinc-300 hover:text-[#4be277] underline underline-offset-2 transition-colors"
+            >
+              {lang === "en"
+                ? `${matchedRolesCount} roles`
+                : `${matchedRolesCount} خبرات`}
+            </a>
+            <span className="text-zinc-600">·</span>
+            <a
+              href="#systems"
+              className="font-mono text-[11px] text-zinc-300 hover:text-[#4be277] underline underline-offset-2 transition-colors"
+            >
+              {lang === "en"
+                ? `${matchedProjectsCount} projects`
+                : `${matchedProjectsCount} مشاريع`}
+            </a>
             <button
+              type="button"
               onClick={() => onSelectSkill(null)}
-              className="text-[#bccbb9] hover:text-white transition-colors ml-1 focus:outline-none cursor-pointer"
-              title="Clear selection filter"
+              className="ltr:ml-1 rtl:mr-1 p-0.5 rounded text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              title={t.clearFilter}
+              aria-label={t.clearFilter}
               id="skills-clear-filter-btn"
             >
               <X className="w-3.5 h-3.5" />
             </button>
-          </motion.div>
+          </div>
         )}
       </div>
 
-      {/* Grid of Stack Containers */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      {/* Interactive Helper Hint */}
+      <p className="text-xs font-mono text-zinc-400">
+        {t.techStackDesc}
+      </p>
+
+      {/* Skills Category Cards Grid */}
+      <div
+        className={`grid grid-cols-1 gap-5 ${
+          visibleGroups.length === 1
+            ? "md:grid-cols-1"
+            : visibleGroups.length === 2
+            ? "md:grid-cols-2"
+            : "md:grid-cols-2 lg:grid-cols-3"
+        }`}
+      >
         <AnimatePresence mode="popLayout">
-          {categoryDetails
-            .filter((cat) => activeCategory === "All" || activeCategory === cat.key)
-            .map((cat, idx) => {
-              const list = groupedSkills[cat.key as keyof typeof groupedSkills];
-              return (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, y: 20, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  whileHover={{ y: -4 }}
-                  key={cat.key}
-                  className="p-6 border border-[#3d4a3d] bg-[#091009]/80 rounded-sm hover:border-[#4be277] transition-colors duration-300 terminal-glow-hover flex flex-col justify-between space-y-6"
-                  id={`skills-category-card-${cat.key}`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-3">
-                      {cat.icon}
-                      <h3 className="font-sans text-base font-bold text-[#dce5d9] tracking-wider uppercase">
+          {visibleGroups.map((cat) => {
+            const list = skills.filter((s) => s.category === cat.key);
+            return (
+              <motion.div
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.25 }}
+                key={cat.key}
+                className="card-surface rounded-2xl p-6 flex flex-col justify-between gap-5 border border-white/[0.08] hover:border-emerald-500/30 transition-colors"
+                id={`skills-category-card-${cat.key.replace(/\s+/g, "-")}`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                        {cat.icon}
+                      </div>
+                      <h3 className="font-sans text-sm font-bold text-white tracking-wide">
                         {cat.title}
                       </h3>
                     </div>
-                    <p className="text-[11px] text-[#bccbb9]/60 leading-relaxed font-sans">
-                      {cat.desc}
-                    </p>
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {list.length}
+                    </span>
                   </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    {cat.desc}
+                  </p>
+                </div>
 
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {list.map((skill) => {
-                      const isSelected = selectedSkill === skill.name;
-                      return (
-                        <button
-                          key={skill.name}
-                          onClick={() => handleChipClick(skill.name)}
-                          className={`px-3 py-1.5 border font-mono text-xs tracking-wide transition-all active:scale-95 rounded-sm ${
-                            isSelected
-                              ? "bg-[#4be277] border-[#4be277] text-[#003915] font-bold shadow-lg shadow-[#4be277]/20"
-                              : "border-[#3d4a3d] text-[#bccbb9] hover:border-[#4be277]/60 hover:text-white bg-[#161d16]/30"
-                          }`}
-                          id={`skills-chip-${skill.name}`}
-                        >
-                          {skill.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </motion.div>
-              );
-            })}
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {list.map((skill) => {
+                    const isSelected =
+                      selectedSkill?.canonicalKey === skill.canonicalKey;
+                    return (
+                      <button
+                        key={skill.canonicalKey}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => handleChipClick(skill)}
+                        className={`px-2.5 py-1.5 rounded-lg border font-mono text-[11px] transition-all active:scale-95 cursor-pointer ${
+                          isSelected
+                            ? "bg-[#4be277] border-[#4be277] text-zinc-950 font-bold shadow-md shadow-emerald-500/20"
+                            : "bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:border-[#4be277]/50 hover:text-white"
+                        }`}
+                        id={`skills-chip-${skill.canonicalKey}`}
+                      >
+                        {skill.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            );
+          })}
         </AnimatePresence>
       </div>
-    </motion.section>
+    </div>
   );
 }

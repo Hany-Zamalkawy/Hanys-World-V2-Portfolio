@@ -27,17 +27,24 @@ export default function ManifestTerminal({ profile, lang }: ManifestTerminalProp
   const inputRef = useRef<HTMLInputElement | null>(null);
   const replayTimersRef = useRef<number[]>([]);
 
+  const affiliationsList = profile.affiliations;
+
+  const educationSummary =
+    lang === "en"
+      ? "Aboukir High Institutes (BIS, 2025–2029) · The University of Tokyo (Matsuo-Iwasawa Lab / GCI World, Sep 2026–Present) · Victoria College"
+      : "معاهد أبو قير العليا (نظم معلومات الأعمال BIS، 2025–2029) · جامعة طوكيو (مختبر Matsuo-Iwasawa / GCI World، سبتمبر 2026–الحالي) · كلية فيكتوريا";
+
   const manifestCode = `// System Architecture & Engineering Profile
 import { SoftwareEngineer, DataArchitect } from '@core/manifest';
 
 export const engineerProfile = {
-  name: "Moustafa Hany Azab",
-  alias: "Hany Zamlkawy",
-  location: "Alexandria, Egypt",
-  phone: "01228494191",
+  name: "${profile.name}",
+  alias: "${profile.alias || "Hany Zamlkawy"}",
+  location: "${profile.location || "Alexandria, Egypt"}",
+  phone: "${profile.phone || "01228494191"}",
   discipline: "${profile.role}",
-  education: "Aboukir High Institutes (BIS, 2025–2029) · The University of Tokyo (GCI Data Science & AI, 2026) · Victoria College",
-  affiliations: ["FlyRank AI", "DEPI", "NTI", "ITIDA Gigs", "PathLine", "iCareer", "IBM", "eYouth"],
+  education: "${educationSummary}",
+  affiliations: ${JSON.stringify(affiliationsList)},
   mindset: "Clean, deterministic architecture where business logic merges with high-throughput engineering.",
   statement:
     "${profile.bio}"
@@ -114,17 +121,22 @@ export const engineerProfile = {
       case "help":
         output =
           lang === "en"
-            ? "Available commands: whoami, stack, cat, clear, contact"
-            : "الأوامر المتاحة: whoami, stack, cat, clear, contact";
+            ? "Available commands: whoami, affiliations, stack, cat, clear, contact"
+            : "الأوامر المتاحة: whoami, affiliations, stack, cat, clear, contact";
         break;
       case "whoami":
         output = `${profile.name} [${profile.alias || "Hany Zamlkawy"}] — ${profile.role}`;
         break;
+      case "affiliations":
+        output = affiliationsList.join(" · ");
+        break;
       case "stack":
-        output = "TypeScript · React 19 · Next.js · Python 3.12 · FastAPI · PostgreSQL · DuckDB · Polars · GCP · Docker";
+        output =
+          "Python · TypeScript · React 19 · FastAPI · Node/Express · PostgreSQL/pgvector · dbt · Airflow · Spark · CatBoost · XGBoost · Claude API & MCP · Docker";
         break;
       case "contact":
-        output = "Alexandria, Egypt | +201228494191 | moustfahany5@gmail.com | github.com/Hany-Zamalkawy";
+        output =
+          "Alexandria, Egypt | +201228494191 | moustfahhany5@gmail.com | github.com/Hany-Zamalkawy";
         break;
       default:
         output =
@@ -173,15 +185,15 @@ export const engineerProfile = {
           className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors cursor-pointer group"
           title={lang === "en" ? "Replay manifest stream" : "إعادة تشغيل كتابة الملف"}
         >
-          <span className="text-emerald-400 font-semibold">hany@workstation</span>
+          <span className="text-[#4be277] font-semibold">hany@workstation</span>
           <span>:</span>
           <span className="text-teal-300">~</span>
-          <span className="text-zinc-200 group-hover:text-emerald-300 transition-colors">
+          <span className="text-zinc-200 group-hover:text-[#4be277] transition-colors">
             $ cat system_manifest.ts
           </span>
         </button>
-        <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+        <div className="flex items-center gap-1.5 text-[#4be277] font-medium">
+          <span className="w-2 h-2 rounded-full bg-[#4be277]" aria-hidden="true" />
           <span>{lang === "en" ? "ENVIRONMENT: ACTIVE" : "البيئة: نشطة وجاهزة"}</span>
         </div>
       </div>
@@ -196,7 +208,7 @@ export const engineerProfile = {
           onClick={(e) => e.stopPropagation()}
           className="px-4 py-3 bg-[#0d131f] border-b border-white/[0.07] flex items-center justify-between select-none cursor-default"
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" aria-hidden="true">
             <div className="w-3 h-3 rounded-full bg-rose-500/80" />
             <div className="w-3 h-3 rounded-full bg-amber-500/80" />
             <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
@@ -211,10 +223,11 @@ export const engineerProfile = {
             <button
               type="button"
               onClick={handleToggleMute}
+              aria-pressed={!muted}
               className={`px-2 py-1 rounded border text-[11px] font-mono flex items-center gap-1 transition-colors cursor-pointer ${
                 muted
                   ? "bg-white/[0.03] border-white/[0.06] text-zinc-500 hover:text-zinc-300"
-                  : "bg-emerald-500/10 border-emerald-500/25 text-emerald-400 hover:bg-emerald-500/20"
+                  : "bg-emerald-500/10 border-emerald-500/25 text-[#4be277] hover:bg-emerald-500/20"
               }`}
               title={
                 muted
@@ -273,14 +286,19 @@ export const engineerProfile = {
           {visibleLines >= 1 && (
             <div onClick={handleLineInteract} className="hover:bg-white/[0.02] rounded px-1 -mx-1 transition-colors">
               <span className="syn-comment">
-                {lang === "en" ? "// System Architecture & Engineering Profile" : "// البنية المعمارية للنظام وملف المهندس"}
+                {lang === "en"
+                  ? "// System Architecture & Engineering Profile"
+                  : "// البنية المعمارية للنظام وملف المهندس"}
               </span>
             </div>
           )}
 
           {visibleLines >= 2 && (
             <div onClick={handleLineInteract} className="hover:bg-white/[0.02] rounded px-1 -mx-1 transition-colors">
-              <span className="syn-kw">import</span> {"{ "}<span className="syn-var">SoftwareEngineer</span>, <span className="syn-var">DataArchitect</span>{" } "}
+              <span className="syn-kw">import</span> {"{ "}
+              <span className="syn-var">SoftwareEngineer</span>,{" "}
+              <span className="syn-var">DataArchitect</span>
+              {" } "}
               <span className="syn-kw">from</span> <span className="syn-str">'@core/manifest'</span>;
             </div>
           )}
@@ -293,13 +311,13 @@ export const engineerProfile = {
 
           {visibleLines >= 4 && (
             <div onClick={handleLineInteract} className="ltr:pl-6 rtl:pr-6 hover:bg-white/[0.02] rounded transition-colors">
-              <span className="syn-prop">name</span>: <span className="syn-str">"Moustafa Hany Azab"</span>,
+              <span className="syn-prop">name</span>: <span className="syn-str">"{profile.name}"</span>,
             </div>
           )}
 
           {visibleLines >= 5 && (
             <div onClick={handleLineInteract} className="ltr:pl-6 rtl:pr-6 hover:bg-white/[0.02] rounded transition-colors">
-              <span className="syn-prop">alias</span>: <span className="syn-str">"Hany Zamlkawy"</span>,
+              <span className="syn-prop">alias</span>: <span className="syn-str">"{profile.alias || "Hany Zamlkawy"}"</span>,
             </div>
           )}
 
@@ -318,21 +336,32 @@ export const engineerProfile = {
 
           {visibleLines >= 7 && (
             <div onClick={handleLineInteract} className="ltr:pl-6 rtl:pr-6 hover:bg-white/[0.02] rounded transition-colors">
-              <span className="syn-prop">education</span>: <span className="syn-str">"Aboukir High Institutes (BIS) · The University of Tokyo (GCI World) · Victoria College"</span>,
+              <span className="syn-prop">education</span>: <span className="syn-str">"{educationSummary}"</span>,
             </div>
           )}
 
           {visibleLines >= 8 && (
             <div onClick={handleLineInteract} className="ltr:pl-6 rtl:pr-6 hover:bg-white/[0.02] rounded transition-colors">
               <span className="syn-prop">affiliations</span>: [
-              <span className="syn-str">"FlyRank AI"</span>, <span className="syn-str">"DEPI"</span>, <span className="syn-str">"NTI"</span>, <span className="syn-str">"ITIDA Gigs"</span>, <span className="syn-str">"PathLine"</span>, <span className="syn-str">"iCareer"</span>, <span className="syn-str">"IBM"</span>
+              {affiliationsList.map((aff, idx) => (
+                <span key={aff}>
+                  <span className="syn-str">"{aff}"</span>
+                  {idx < affiliationsList.length - 1 ? ", " : ""}
+                </span>
+              ))}
               ],
             </div>
           )}
 
           {visibleLines >= 9 && (
             <div onClick={handleLineInteract} className="ltr:pl-6 rtl:pr-6 pt-1 hover:bg-white/[0.02] rounded transition-colors">
-              <span className="syn-prop">mindset</span>: <span className="syn-str">"Clean, deterministic architecture where business logic merges with high-throughput engineering."</span>,
+              <span className="syn-prop">mindset</span>:{" "}
+              <span className="syn-str">
+                {lang === "en"
+                  ? '"Clean, deterministic architecture where business logic merges with high-throughput engineering."'
+                  : '"معمارية برمجية نظيفة وحتمية تلتقي فيها متطلبات الأعمال مع هندسة الأنظمة والبيانات عالية الكفاءة."'}
+              </span>
+              ,
             </div>
           )}
 
@@ -356,7 +385,7 @@ export const engineerProfile = {
             <div className="pt-3 space-y-2 border-t border-white/[0.05]">
               {commandHistory.map((entry, idx) => (
                 <div key={idx} className="space-y-0.5">
-                  <div className="text-emerald-400 flex items-center gap-2">
+                  <div className="text-[#4be277] flex items-center gap-2">
                     <span>&gt;</span>
                     <span className="text-zinc-200">{entry.command}</span>
                   </div>
@@ -369,7 +398,7 @@ export const engineerProfile = {
           )}
 
           {/* Interactive Shell Input Prompt */}
-          <div className="pt-2 flex items-center gap-2 text-emerald-400">
+          <div className="pt-2 flex items-center gap-2 text-[#4be277]">
             <span className="shrink-0">&gt;</span>
             <div className="relative flex-1 flex items-center">
               <input
@@ -382,14 +411,14 @@ export const engineerProfile = {
                 onBlur={() => setPromptFocused(false)}
                 placeholder={
                   lang === "en"
-                    ? "type a command (help, whoami, stack, cat)..."
-                    : "اكتب أمراً (help, whoami, stack, cat)..."
+                    ? "type a command (help, whoami, affiliations, stack, cat)..."
+                    : "اكتب أمراً (help, whoami, affiliations, stack, cat)..."
                 }
                 aria-label="Interactive manifest terminal command input"
-                className="w-full bg-transparent border-none outline-none text-zinc-200 placeholder:text-zinc-600 font-mono text-xs sm:text-sm caret-emerald-400"
+                className="w-full bg-transparent border-none outline-none text-zinc-200 placeholder:text-zinc-600 font-mono text-xs sm:text-sm caret-[#4be277]"
               />
               {!promptFocused && !commandInput && (
-                <span className="w-2 h-4 bg-emerald-400 inline-block animate-pulse pointer-events-none shrink-0" />
+                <span className="w-2 h-4 bg-[#4be277] inline-block animate-pulse pointer-events-none shrink-0" aria-hidden="true" />
               )}
             </div>
           </div>
